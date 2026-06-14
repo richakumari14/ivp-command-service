@@ -1,0 +1,11 @@
+# Local development profile — use with Docker Compose infrastructure.
+# Applies schema updates from JPA entities (Flyway/Liquibase would replace this in production).
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    com.bux.ivp: DEBUG
+    org.springframework.kafka: INFO

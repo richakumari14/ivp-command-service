@@ -1,0 +1,33 @@
+spring:
+  # Schema is auto-generated from JPA entities in tests.
+  # Containers supply the real datasource and Kafka URLs via @DynamicPropertySource.
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  kafka:
+    consumer:
+      group-id: ivp-command-service-test
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+
+ivp:
+  limits:
+    max-active-plans-per-user: 50
+    max-investments-per-plan: 20
+    max-total-investment-amount: 100000
+
+logging:
+  level:
+    com.bux.ivp: DEBUG
+    org.testcontainers: INFO
+    org.springframework.kafka: INFO
+    org.hibernate.SQL: WARN

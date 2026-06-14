@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: ivp-command-service
+
+  # ─── DataSource ──────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ivp
+    username: ivp_user
+    password: ivp_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  # ─── JPA / Hibernate ─────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: validate          
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+        jdbc:
+          time_zone: UTC
+
+  # ─── Kafka ───────────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: ivp-command-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "com.bux.ivp.*"
+        spring.json.use.type.headers: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+
+# ─── IVP Business Limits ─────────────────────────────────────────────────────
+ivp:
+  limits:
+    max-active-plans-per-user: 50
+    max-investments-per-plan: 20
+    max-total-investment-amount: 100000
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.bux.ivp: INFO
+    org.springframework.kafka: WARN
+    org.hibernate.SQL: WARN
